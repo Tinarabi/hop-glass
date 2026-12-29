@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many carriers are still in the film?</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:980px;margin:2.5rem auto;padding:0 16px;color:#152f39;background:#fff;font:1rem/1.5 system-ui}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.13;margin:.45em 0}
+h1{font-size:clamp(1.95rem,5vw,3rem)}h2{font-size:1.45rem}
+header{border-top:5px solid #006954;padding-top:1rem}
+small{font-size:.87rem;color:#355659}a{color:#006954}
+section{margin:1rem 0}article{min-width:0}p{margin:.65em 0}
+.toolbar,nav{display:flex;flex-wrap:wrap;gap:.7em;align-items:end}
+button,select{font:inherit;background:white;color:#163f46;padding:.35em;border:1px solid #578383;border-radius:4px;max-width:100%}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #aa431d;outline-offset:3px}
+button:first-of-type{background:#005e50;color:white}
+input{display:block;width:100%;margin:.5em 0 1.2em;accent-color:#006954}
+.clock{margin-top:1em;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6em}
+svg{display:block;width:100%;font:13px system-ui;overflow:visible}
+#site,#population,#clock,#summary{font-variant-numeric:tabular-nums;font-weight:600;color:#074f46}
+#summary{padding:1em;background:#ecf5f0}
+nav{border-top:1px solid #becfcb;padding:1em 0}
+@media(max-width:750px){body{margin-top:1em}.grid{grid-template-columns:1fr;gap:.5em}svg{max-width:470px}}
+</style>
+<header><small>SIMULATION · 10 nm film · 300 K · 70 meV disorder · 20 MV/m</small>
+<h1>How many carriers are still in the film?</h1>
+<p>Choose one of two observed paths through a simulated film. Follow its waiting times alongside all 1,536 walks on the same set of 64 landscapes.</p></header>
+<section class="toolbar">
+<label>Path<br><select id="path"><option>Median restricted time</option><option>Longest unfinished wait</option></select></label>
+<label>Observation window<br><select id="limit"><option value="500">500 ns</option><option value="250">250 ns</option></select></label>
+<button id="trap">Longest wait</button><button id="reset">Reset</button>
+</section>
+<label class="clock" for="time">Clock · <output id="clock"></output><input id="time" type="range" min="0" max="500" step=".001" value="0"></label>
+<main class="grid">
+<article>
+<h2>One carrier</h2>
+<p id="site" aria-live="polite"></p>
+<svg id="map" viewBox="0 0 360 183" role="img" aria-label="Energy landscape and current site, from injection to collector"></svg>
+<small>Deep sites are blue. The circle follows the carrier.</small>
+<h2>Residence history</h2>
+<svg id="waits" viewBox="0 0 360 60" role="img" aria-label="Dwell intervals by elapsed time, with the selected interval in rust"></svg>
+<p id="rates"></p><small id="seeds"></small>
+</article>
+<article>
+<h2>All carriers</h2>
+<p id="population" aria-live="polite"></p>
+<svg id="plot" viewBox="0 0 360 240" role="img" aria-label="Simulated survival and a two standard error band against the generator prediction"></svg>
+<p>Green shows sampled survival with a pointwise ±2 SE band conditional on these landscapes. The dashed curve is the generator prediction. A cross marks the surviving fraction censored at the cutoff.</p>
+<p id="summary"></p>
+</article>
+</main>
+<p>Unfinished dwell times are lower bounds. The two paths were selected after the run. The population curve uses all paths. The 16 nm comparison and held-out results are in the downloads below.</p>
+<nav><a download href="curves.json">Curves and paths</a><a download href="maps.csv">Map-level data</a><a download href="summary.csv">All comparisons</a><a href="comparison.png">Held-out figure</a><a href="../study/index.html">Original replay</a></nav>
+<script type="application/json" id="curves.json">DATA</script>
+<script type="text/plain" id="maps.csv">MAPS</script>
+<script type="text/plain" id="summary.csv">SUMMARY</script>
+<script>
+const data=JSON.parse(document.getElementById('curves.json').textContent);
+if(location.protocol==='file:'){
+ for(const link of document.querySelectorAll('a[download]')){
+  const name=link.getAttribute('href');
+  link.download=name;
+  link.href=URL.createObjectURL(new Blob([document.getElementById(name).textContent],{type:name.endsWith('csv')?'text/csv':'application/json'}))
+ }
+}
+const $=id=>document.getElementById(id);
+const clock=$('time'), path=$('path'), limit=$('limit'), c=data.curves['10_all64'];
+const line=(x,y,a,b,color,width=1,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';
+const label=(x,y,txt)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#152f39">'+txt+'</text>';
+const pct=x=>(100*x).toFixed(2)+'%';
+const trace=()=>data.paths[path.selectedIndex];
+function draw(){
+ const d=trace(), end=+limit.value, time=+clock.value, last=d.steps.at(-1);
+ const collected=d.collected && time>=last.exit;
+ const s=collected?null:d.steps.find(t=>t.exit>time)||last;
+ const [x,y]=collected?last.to:s.site;
+ $('clock').textContent=time.toFixed(3)+' ns';
+ $('site').textContent=collected?'Collected at '+last.exit.toFixed(3)+' ns':
+  'Site ('+x+', '+y+') · '+d.energy_meV[x][y].toFixed(1)+' meV · '+(time-s.entry).toFixed(3)+' ns here';
+ $('seeds').textContent='Landscape '+d.map_seed+' · path '+d.path_seed;
+ let field='';
+ d.energy_meV.forEach((plane,i)=>plane.forEach((e,j)=>{
+ const l=Math.max(22,Math.min(96,68+e*.29));
+ field+='<rect x="'+(14+30*i)+'" y="'+(5+19*j)+'" width="29" height="18" fill="hsl(202 38% '+l+'%)"/>';
+ }));
+ $('map').innerHTML=field+'<circle cx="'+(29+x*30)+'" cy="'+(14+y*19)+'" r="8" fill="#aa431d" stroke="white" stroke-width="2"/>'+label(47,176,'Injection')+label(314,176,'Collector');
+ const X=t=>10+t/end*340;
+ let strip='';
+ d.steps.filter(a=>a.entry<end).forEach((a,i)=>{
+ strip+=line(X(a.entry),18,X(Math.min(a.exit,end)),18,a===s?'#aa431d':i%2?'#84c4af':'#126452',16);
+ });
+ $('waits').innerHTML=strip+line(X(time),0,X(time),32,'#132d38',2)+label(16,54,'0')+label(321,54,end+' ns');
+ $('rates').textContent=collected?'The collector has no outgoing hops.':
+ ((s.to===null||s.exit>end)?'Censored · wait ≥ ':'Wait ')+(Math.min(end,s.exit)-s.entry).toFixed(3)+' ns. Rates in ns⁻¹ to adjacent sites · '+
+ s.rates.map(([i,j,w])=>'('+i+', '+j+') '+w.toPrecision(3)).join(' · ');
+ const j=Math.floor(time/5), n=end/5;
+ $('population').textContent='At '+data.time_ns[j]+' ns · walks '+pct(c.sample[j])+' · prediction '+pct(c.exact[j]);
+ const U=t=>36+309*t/end, V=v=>198-181*v;
+ let graph='';
+ for(const a of [0,.25,.5,.75,1])graph+=line(36,V(a),345,V(a),'#d6e0de')+label(15,V(a)+4,100*a+'%');
+ for(const a of [0,end/2,end])graph+=label(U(a),218,a);
+ graph+=label(190,237,'Time (ns)');
+ const pts=(ys,offset=0)=>ys.slice(0,n+1).map((v,i)=>U(i*5)+','+V(Math.max(0,Math.min(1,v+offset*c.conditional_se[i]))));
+ graph+='<polygon fill="#acd7c6" points="'+pts(c.sample,2).concat(pts(c.sample,-2).reverse()).join(' ')+'"/>';
+ for(const [a,stroke,pattern] of [[c.sample,'#006954','none'],[c.exact,'#8b311f','6 4']]){
+ graph+='<polyline stroke="'+stroke+'" stroke-dasharray="'+pattern+'" stroke-width="2.1" fill="none" points="'+pts(a).join(' ')+'"/>'}
+ const v=V(c.sample[n]);
+ $('plot').innerHTML=graph+line(U(time),8,U(time),201,'#132d38')+line(340,v-5,350,v+5,'#132d38',2)+line(340,v+5,350,v-5,'#132d38',2);
+ const a=data.summary.find(a=>a.maps==='all64' && a.length_nm===10 && a.horizon_ns===end);
+ $('summary').textContent=a.n_censored+' of '+a.n_paths+' unfinished at '+end+' ns. Restricted mean '+a.rmst_sample_ns.toFixed(2)+' ns. Median '+(a.median_ns===null?'unresolved':a.median_ns.toFixed(2)+' ns')+'. 90th percentile '+(a.p90_ns===null?'unresolved':a.p90_ns.toFixed(2)+' ns')+'.';
+}
+path.onchange=clock.oninput=draw;
+limit.onchange=()=>{clock.max=limit.value;draw()};
+$('trap').onclick=()=>{
+ const waits=trace().steps.filter(s=>s.entry<+limit.value);
+ const duration=s=>Math.min(s.exit,+limit.value)-s.entry;
+ const best=waits.reduce((a,b)=>duration(a)>=duration(b)?a:b);
+ clock.value=best.entry+duration(best)/2;draw()
+};
+$('reset').onclick=()=>{path.selectedIndex=limit.selectedIndex=0;clock.max=500;clock.value=0;draw()};
+draw();
+</script></html>

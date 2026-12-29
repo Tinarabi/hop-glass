@@ -1,0 +1,7 @@
+.venv/
+.mpl/
+__pycache__/
+quick/
+.walks/
+quick-tail/
+quick-transfer/

@@ -1,0 +1,13 @@
+walks_follow,length_nm,repeats_flagged_pct
+same model,10,0.15
+field 5% low,10,28.249999999999996
+field 10% low,10,98.95
+295 K,10,71.39999999999999
+half collector rate,10,66.7
+reversed field,10,100.0
+same model,16,0.35000000000000003
+field 5% low,16,66.9
+field 10% low,16,100.0
+295 K,16,94.3
+half collector rate,16,55.800000000000004
+reversed field,16,100.0

@@ -1,0 +1,464 @@
+{
+ "note": "Every number quoted in README.md, article.md and report/*.md. Settings are fixed inputs and counts by design.",
+ "settings": [
+  "300",
+  "270",
+  "10",
+  "16",
+  "8",
+  "20",
+  "70",
+  "210",
+  "1",
+  "128",
+  "32",
+  "4,096",
+  "5,000",
+  "500",
+  "1,000",
+  "2,000",
+  "4,000",
+  "99",
+  "95",
+  "90",
+  "90th",
+  "50",
+  "0",
+  "3",
+  "2",
+  "4,000",
+  "0.02",
+  "30",
+  "3.14",
+  "8,192",
+  "5",
+  "40",
+  "256",
+  "4",
+  "6",
+  "7",
+  "11"
+ ],
+ "numbers": {
+  "cold 10 median": {
+   "text": "592",
+   "what": "model median, cold 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 median walks": {
+   "text": "582",
+   "what": "median of the walks, cold 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 median range": {
+   "text": "517 to 685",
+   "what": "95% interval of the model median when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 median own": {
+   "text": "1,047",
+   "what": "mean of the single films' median, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 median ratio": {
+   "text": "1.57 or 1.6, 1.5 to 1.6, 1.54 to 1.62",
+   "what": "model median relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 10 median partner": {
+   "text": "376",
+   "what": "model median of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 10 90th percentile": {
+   "text": "4,096",
+   "what": "model 90th percentile, cold 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 90th percentile walks": {
+   "text": "4,004",
+   "what": "90th percentile of the walks, cold 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 90th percentile range": {
+   "text": "3,174 to 5,387",
+   "what": "95% interval of the model 90th percentile when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 90th percentile own": {
+   "text": "7,586",
+   "what": "mean of the single films' 90th percentile, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 90th percentile ratio": {
+   "text": "1.99 or 2.0, 1.9 to 2.1, 1.90 to 2.09",
+   "what": "model 90th percentile relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 10 90th percentile partner": {
+   "text": "2,058",
+   "what": "model 90th percentile of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 16 median": {
+   "text": "1,309",
+   "what": "model median, cold 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 median walks": {
+   "text": "1,256",
+   "what": "median of the walks, cold 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 median range": {
+   "text": "1,158 to 1,495",
+   "what": "95% interval of the model median when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 median own": {
+   "text": "2,107",
+   "what": "mean of the single films' median, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 median ratio": {
+   "text": "1.64 or 1.6, 1.6 to 1.7, 1.61 to 1.68",
+   "what": "model median relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 16 median partner": {
+   "text": "796",
+   "what": "model median of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 16 90th percentile": {
+   "text": "7,631",
+   "what": "model 90th percentile, cold 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 90th percentile walks": {
+   "text": "not reached",
+   "what": "90th percentile of the walks, cold 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 90th percentile range": {
+   "text": "6,058 to 9,623",
+   "what": "95% interval of the model 90th percentile when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 90th percentile own": {
+   "text": "11,303",
+   "what": "mean of the single films' 90th percentile, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 16 90th percentile ratio": {
+   "text": "2.08 or 2.1, 2.0 to 2.2, 2.00 to 2.17",
+   "what": "model 90th percentile relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "cold 16 90th percentile partner": {
+   "text": "3,663",
+   "what": "model 90th percentile of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 10 median": {
+   "text": "459",
+   "what": "model median, laplace 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 median walks": {
+   "text": "438",
+   "what": "median of the walks, laplace 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 median range": {
+   "text": "366 to 582",
+   "what": "95% interval of the model median when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 median own": {
+   "text": "4,894",
+   "what": "mean of the single films' median, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 median ratio": {
+   "text": "1.19 or 1.2, 1.1 to 1.3, 1.07 to 1.34",
+   "what": "model median relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 10 median partner": {
+   "text": "387",
+   "what": "model median of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 10 90th percentile": {
+   "text": "11,985",
+   "what": "model 90th percentile, laplace 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 90th percentile walks": {
+   "text": "not reached",
+   "what": "90th percentile of the walks, laplace 10 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 90th percentile range": {
+   "text": "7,221 to 21,955",
+   "what": "95% interval of the model 90th percentile when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 90th percentile own": {
+   "text": "564,185",
+   "what": "mean of the single films' 90th percentile, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 10 90th percentile ratio": {
+   "text": "5.57 or 5.6, 3.9 to 8.9, 3.88 to 8.87",
+   "what": "model 90th percentile relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 10 90th percentile partner": {
+   "text": "2,152",
+   "what": "model 90th percentile of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 16 median": {
+   "text": "1,268",
+   "what": "model median, laplace 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 median walks": {
+   "text": "1,227",
+   "what": "median of the walks, laplace 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 median range": {
+   "text": "1,032 to 1,588",
+   "what": "95% interval of the model median when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 median own": {
+   "text": "8,141",
+   "what": "mean of the single films' median, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 median ratio": {
+   "text": "1.60 or 1.6, 1.4 to 1.8, 1.42 to 1.83",
+   "what": "model median relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 16 median partner": {
+   "text": "790",
+   "what": "model median of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 16 90th percentile": {
+   "text": "28,657",
+   "what": "model 90th percentile, laplace 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 90th percentile walks": {
+   "text": "not reached",
+   "what": "90th percentile of the walks, laplace 16 nm, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 90th percentile range": {
+   "text": "16,177 to 51,257",
+   "what": "95% interval of the model 90th percentile when films are redrawn, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 90th percentile own": {
+   "text": "680,727",
+   "what": "mean of the single films' 90th percentile, model, ns",
+   "file": "transfer/quantiles.csv"
+  },
+  "laplace 16 90th percentile ratio": {
+   "text": "8.54 or 8.5, 5.5 to 13.4, 5.51 to 13.37",
+   "what": "model 90th percentile relative to the same sites at 300 K with Gaussian disorder, with 95% interval",
+   "file": "transfer/ratios.csv"
+  },
+  "laplace 16 90th percentile partner": {
+   "text": "3,354",
+   "what": "model 90th percentile of the matched Gaussian films at 300 K, ns",
+   "file": "transfer/ratios.csv"
+  },
+  "micro": {
+   "text": "3.4 and 29",
+   "what": "the two model 90th percentiles in microseconds",
+   "file": "transfer/swap.csv"
+  },
+  "micro range": {
+   "text": "16 to 51",
+   "what": "interval of the Laplace value in microseconds",
+   "file": "transfer/quantiles.csv"
+  },
+  "spread of tails": {
+   "text": "3.8",
+   "what": "Laplace over 270 K, model 90th percentile, 16 nm",
+   "file": "transfer/quantiles.csv"
+  },
+  "cold 10 left": {
+   "text": "8.1",
+   "what": "percent of walks inside at 5,000 ns, cold 10 nm",
+   "file": "transfer/checkpoints.csv"
+  },
+  "cold 16 left": {
+   "text": "15.8",
+   "what": "percent of walks inside at 5,000 ns, cold 16 nm",
+   "file": "transfer/checkpoints.csv"
+  },
+  "laplace 10 left": {
+   "text": "16.4",
+   "what": "percent of walks inside at 5,000 ns, laplace 10 nm",
+   "file": "transfer/checkpoints.csv"
+  },
+  "laplace 16 left": {
+   "text": "25.1",
+   "what": "percent of walks inside at 5,000 ns, laplace 16 nm",
+   "file": "transfer/checkpoints.csv"
+  },
+  "inside": {
+   "text": "20 of 20",
+   "what": "comparisons inside the band",
+   "file": "transfer/checkpoints.csv"
+  },
+  "largest gap": {
+   "text": "1.7",
+   "what": "largest difference between walks and model, percentage points",
+   "file": "transfer/checkpoints.csv"
+  },
+  "control gap": {
+   "text": "3.7 to 20.6 or 3.7 to 21",
+   "what": "walks minus the wrong model, percentage points",
+   "file": "transfer/checkpoints.csv"
+  },
+  "exchange plain": {
+   "text": "3,354, 790",
+   "what": "model 90th percentile and median, 16 nm, Gaussian, ns",
+   "file": "transfer/swap.csv"
+  },
+  "exchange given": {
+   "text": "32,490, 1,046",
+   "what": "model 90th percentile and median, 16 nm, Gaussian with the deep Laplace sites, ns",
+   "file": "transfer/swap.csv"
+  },
+  "exchange levelled": {
+   "text": "4,162, 893",
+   "what": "model 90th percentile and median, 16 nm, Laplace with those sites made Gaussian, ns",
+   "file": "transfer/swap.csv"
+  },
+  "exchange heavy": {
+   "text": "28,657, 1,268",
+   "what": "model 90th percentile and median, 16 nm, Laplace, ns",
+   "file": "transfer/swap.csv"
+  },
+  "deep": {
+   "text": "0.9, 1 in 140",
+   "what": "deep sites per 16 nm film, and their share",
+   "file": "swap.py"
+  },
+  "share": {
+   "text": "0.13 and 0.72, 5.3 times",
+   "what": "percent of sites below −210 meV under the two laws",
+   "file": "transfer.py"
+  },
+  "wait": {
+   "text": "728 or 730",
+   "what": "mean wait on an isolated site 210 meV deep at 300 K, ns",
+   "file": "methods.md"
+  },
+  "kT": {
+   "text": "25.9",
+   "what": "thermal energy at 300 K, meV",
+   "file": "methods.md"
+  },
+  "ten": {
+   "text": "60",
+   "what": "extra climb that makes a hop ten times rarer at 300 K, meV",
+   "file": "methods.md"
+  },
+  "films gaussian": {
+   "text": "3,975, 2,195, 466 to 65,391",
+   "what": "mean, median and extremes of the single films' own 90th percentile, gaussian, model, ns",
+   "file": "report/data/15-single-films.csv"
+  },
+  "films laplace": {
+   "text": "680,727, 6,632, 456 to 79,871,910",
+   "what": "mean, median and extremes of the single films' own 90th percentile, laplace, model, ns",
+   "file": "report/data/15-single-films.csv"
+  },
+  "rank": {
+   "text": "0.94",
+   "what": "rank correlation between depth and slowness over the 128 Laplace films",
+   "file": "report/data/15-single-films.csv"
+  },
+  "has deep": {
+   "text": "78",
+   "what": "Laplace films with at least one deep site, entrance plane included",
+   "file": "report/data/15-single-films.csv"
+  },
+  "dropping": {
+   "text": "2,308",
+   "what": "reported 90th percentile at 5,000 ns if unfinished walks are thrown away, 270 K, 10 nm, ns",
+   "file": "report/data/16-window.csv"
+  },
+  "one walk": {
+   "text": "188, 4,793, 96%, plane 14",
+   "what": "depth, time and place of the longest stay in the drawn walk",
+   "file": "report/data/06-one-walk.csv"
+  },
+  "first coupled 10": {
+   "text": "1,861 and 1,873",
+   "what": "90th percentile, model and walks, first test, 10 nm, ns",
+   "file": "tail/quantiles.csv"
+  },
+  "first coupled 16": {
+   "text": "2,992 and 3,063",
+   "what": "90th percentile, model and walks, first test, 16 nm, ns",
+   "file": "tail/quantiles.csv"
+  },
+  "first separate 16": {
+   "text": "3,955 and 4,094",
+   "what": "90th percentile, model and walks, second set of films, 16 nm, ns",
+   "file": "tail/quantiles.csv"
+  },
+  "first median": {
+   "text": "699",
+   "what": "model median, first test, 16 nm, ns",
+   "file": "tail/quantiles.csv"
+  },
+  "median walk": {
+   "text": "329, 680, 38%, 124.5",
+   "what": "stops, duration in ns, share on one site and its depth in meV, for the walk of median duration",
+   "file": "tail/results.json"
+  },
+  "first at 500": {
+   "text": "63",
+   "what": "percent of walks inside at 500 ns, first test, 16 nm",
+   "file": "tail/checkpoints.csv"
+  },
+  "solver": {
+   "text": "3.6 × 10⁻¹² and 10⁻⁹",
+   "what": "largest difference between the two solvers in survival, and the limit",
+   "file": "transfer/reference.csv"
+  },
+  "early": {
+   "text": "340 and 2.1",
+   "what": "time until which the Laplace films have fewer carriers left, ns, and the largest lead, points",
+   "file": "test_transfer.py"
+  },
+  "tests": {
+   "text": "56",
+   "what": "automated tests",
+   "file": "test_report.py"
+  },
+  "band power": {
+   "text": "28%, 67%, 99%, 100%, 71%, 94%, 67%, 56%",
+   "what": "repeats flagged by the band of the first test for a wrong law, field 5% low, 10% low, 295 K, half collector rate, each at 10 and 16 nm",
+   "file": "tail/sensitivity.csv"
+  },
+  "band films": {
+   "text": "64 and 295",
+   "what": "development films of the sensitivity check, and its wrong temperature in K",
+   "file": "tail-design.md"
+  }
+ }
+}

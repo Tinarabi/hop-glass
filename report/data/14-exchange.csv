@@ -1,0 +1,5 @@
+films,median_model_ns,p90_model_ns
+Gaussian films,790.2486353479326,3354.186238244176
+Gaussian films given the deep sites,1046.1042458349839,32490.39771965146
+Laplace films with the deep sites levelled,892.9088572110049,4162.259130027145
+Laplace films,1267.5356122059748,28657.48721458018

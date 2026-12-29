@@ -1,0 +1,6 @@
+quantity,largest_difference,limit,passed
+survival,1.3e-11,1e-09,1
+restricted mean (ns),2.6e-07,1e-06,1
+archived survival,3.7e-13,1e-09,1
+archived restricted mean (ns),4.5e-09,1e-06,1
+quantile residual,3.4e-12,1e-06,1

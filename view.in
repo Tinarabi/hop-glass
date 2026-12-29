@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a trap</title>
+<style>
+body{max-width:760px;margin:2vh auto;padding:0 12px;font:1rem/1.45 system-ui;color:#162f46}
+h1{font:normal clamp(1.7rem,5vw,2.4rem) Georgia;margin:.4em 0}
+button,a{font:inherit;padding:.35em .6em;border:none;border-radius:4px;color:#005249;background:#def1e9;cursor:pointer}
+input{width:98%;accent-color:#006b59}
+output,b{color:#005a51;font-variant-numeric:tabular-nums}
+article{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+section{flex:1 1 270px}canvas{width:100%;display:block}
+small{color:#3a5771}ol{font-variant-numeric:tabular-nums}
+</style>
+<small>SIMULATED TRANSPORT &nbsp; / &nbsp; 300 K &nbsp; / &nbsp; 70 meV DISORDER</small>
+<h1>How long does one hop take?</h1>
+Follow one carrier to the right. Dark squares mean lower site energy. The field favors forward motion, yet some forward hops cross high barriers.
+<p><button id="trap">Longest wait</button> <button id="reset">Reset</button> <a href="trace.json" download>Trace ↓</a></p>
+<label for="when">Clock &nbsp; <output></output><input id="when" type="range" min="0" value="0" step="1"></label>
+<article><section>
+<canvas id="map" width="660" height="490" aria-label="Energy landscape and path, selected site in orange"></canvas>
+<small>Columns 0 to 10 nm · 8 periodic rows<br>Dark blue −200 to cream +200 meV, clipped</small>
+</section><section>
+<b id="site"></b>
+<div id="wait"></div>
+<ol></ol>
+</section></article>
+<small>Fraction still in the film · log time from 1 ns · sampled ensemble</small>
+<canvas id="curve" width="720" height="130" aria-label="Ensemble survival with clock cursor"></canvas>
+<p id="caption"></p>
+<noscript><img width="100%" src="transit.png" alt="Delay increases with disorder"></noscript>
+<script>
+const d=DATA,$=s=>document.querySelector(s),t=$('input'),steps=d.steps;
+const wait=s=>s.exit-s.entry,end=steps.at(-1).exit;
+t.max=Math.ceil(end*1000);
+function draw(){
+ const time=Math.min(end,t.value/1000),index=steps.findIndex(s=>s.exit>time),s=steps[index]||steps.at(-1);
+ const collected=index<0&&s.to, [x,y]=collected||s.site;
+ $('output').value=time.toFixed(3)+' ns';t.setAttribute('aria-valuetext',$('output').value);
+ $('#site').textContent='Site ('+x+', '+y+') · '+d.energy_meV[x][y].toFixed(1)+' meV';
+ $('#wait').textContent=collected?'Collected':(s.to?'Dwell ':'Censored dwell ≥ ')+wait(s).toFixed(3)+' ns · outgoing rates';
+ $('ol').innerHTML=collected?'':s.rates.map(([a,b,w])=>'<li>('+a+', '+b+') &nbsp; '+w.toPrecision(3)+' ns⁻¹</li>').join('');
+ const g=$('#map').getContext('2d');g.clearRect(0,0,660,490);
+ d.energy_meV.forEach((column,i)=>column.forEach((e,j)=>{
+ const u=Math.max(0,Math.min(1,(e+200)/400));g.fillStyle='rgb('+(15+236*u)+','+(52+192*u)+','+(80+132*u)+')';g.fillRect(60*i,60*j,58,58)}));
+ g.strokeStyle='white';g.lineWidth=5;g.beginPath();
+ for(let row of steps){if(row.exit>time||!row.to)break;
+ const [a,b]=row.site,[c,f]=row.to;
+ if(Math.abs(b-f)>1){g.moveTo(a*60+29,b*60+29);g.lineTo(a*60+29,b?480:0);g.moveTo(c*60+29,f?480:0);g.lineTo(c*60+29,f*60+29)}
+ else{g.moveTo(a*60+29,b*60+29);g.lineTo(c*60+29,f*60+29)}}
+ g.stroke();g.beginPath();g.arc(x*60+29,y*60+29,20,0,2*Math.PI);g.fillStyle='#ff671c';g.fill();g.stroke();
+ const p=$('#curve').getContext('2d'),X=q=>38+600*Math.log(Math.max(1,q))/Math.log(d.t.at(-1)),Y=q=>97-85*q;
+ p.clearRect(0,0,720,130);p.font='18px system-ui';p.lineWidth=3;p.strokeStyle='#006b59';p.beginPath();
+ d.t.forEach((q,i)=>{if(i)p.lineTo(X(q),Y(d.p[i-1]));p.lineTo(X(q),Y(d.p[i]))});p.stroke();
+ p.fillText('1',3,20);p.fillText('0',3,97);for(let q of [1,10,100,d.t.at(-1)])p.fillText(q+' ns',X(q)-4,120);
+ p.fillStyle='#bc4517';p.fillRect(X(time),5,3,95);
+ const j=d.t.findLastIndex(q=>q<=time);
+ $('#caption').textContent=j<0?'Before first sample. Cursor held at 1 ns.':'At '+d.t[j].toFixed(2)+' ns, '+(100*d.p[j]).toFixed(1)+'% of all carriers remained. The path above is the first trial on the first map.';
+}
+t.oninput=draw;$('#trap').onclick=()=>{const s=steps.reduce((a,b)=>wait(a)>wait(b)?a:b);t.value=Math.round((s.entry+s.exit)*500);draw()};
+$('#reset').onclick=()=>{t.value=0;draw()};draw();
+</script></html>

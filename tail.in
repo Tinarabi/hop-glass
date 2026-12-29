@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>When have 90% of the carriers left?</title>
+<style>
+:root{--bg:#fff;--ink:#152f39;--soft:#456065;--line:#cbd8d5;--walk:#006954;--model:#8b311f;--band:#a9d8c7;--deep:#2f6f9c;--pale:#e3eef5;--box:#ecf5f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1719;--ink:#e4eeec;--soft:#a5b8b6;--line:#31454a;--walk:#6fcfb0;--model:#f09a80;--band:#24584a;--deep:#4b95c9;--pale:#16262f;--box:#17282a}}
+*{box-sizing:border-box}body{font:17px/1.5 system-ui;color:var(--ink);background:var(--bg);margin:0 auto;max-width:1080px;padding:20px 16px 40px}
+h1{line-height:1.2;margin:.3em 0}h2{font-size:1.2rem;margin:1.2em 0 .3em}p{max-width:74ch;margin:.5em 0}.soft{color:var(--soft);font-size:.92rem}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{font-size:.95rem;min-width:0;max-width:100%}
+select,button{display:block;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:4px;padding:.35em .5em;max-width:100%}
+:focus-visible{outline:3px solid var(--model);outline-offset:2px}a{color:var(--walk)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.pair div{background:var(--box);padding:.7em 1em}.pair b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.3}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--soft);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--walk);display:block;margin:.4em 0}output,td{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse}td,th{padding:.25em .8em;text-align:right;border-bottom:1px solid var(--line);font-size:.95rem}td:first-child,th:first-child{text-align:left;padding-left:0}tr.late td{color:var(--soft);font-style:italic}
+.w{color:var(--walk);font-weight:600}.m{color:var(--model);font-weight:600}
+@media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}td,th{padding:.25em .35em;font-size:.86rem}}
+@media(max-width:420px){td,th{padding:.25em .22em;font-size:.76rem}}
+</style></head><body>
+<p class="soft" id="setting"></p>
+<h1>When have 90% of the carriers left?</h1>
+<noscript><p>This page needs JavaScript. The main result is in <a href="../figures/transfer.png">this figure</a>.</p></noscript>
+<p>Stop watching early and the slowest tenth is never seen. Shorten the observation window and compare what the walks can say with what the model says.</p>
+<form id="form">
+<label>Landscapes<select id="set"><option value="coupled">128 fresh, same maps for both films</option><option value="separate">128 fresh, different maps per film</option><option value="development">64 development maps</option></select></label>
+<label>Film<select id="film"><option value="10">10 nm</option><option value="16">16 nm</option></select></label>
+<label>Observation window<select id="window"><option>5000</option><option>4000</option><option>2000</option><option>1000</option><option>500</option></select></label>
+<button type="reset" id="reset">Reset</button><button type="button" id="save">Save shown values</button>
+</form>
+<div class="pair" aria-live="polite"><div><span class="w">Walks inside the window</span><b id="seen"></b><span id="why"></span></div>
+<div><span class="m">Model only, same maps</span><b id="model"></b><span id="range"></span></div></div>
+<div id="plot"></div>
+<p class="soft"><span class="w">Green line</span>: share of walks still in the film, up to the window. Bars: range that the walks should keep to at every checkpoint in at least 99% of simulated repeats on these maps. <span class="m">Rust line</span>: model, solid inside the window and dotted after it. Triangle: model 90th percentile, drawn only up to 20,000 ns.<span id="dash" hidden> Grey dashes: model for the same sites with Gaussian disorder at 300 K.</span></p>
+<div class="scroll"><table><thead><tr><th>Time (ns)</th><th>At risk</th><th>Walks (%)</th><th>Model (%)</th><th>Band (%)</th><th>Check</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="soft">At risk means still in the film and still followed. Rows in italics lie after the chosen window.</p>
+<h2>Which 90th percentile?</h2>
+<div class="scroll"><table><thead><tr><th>Definition</th><th>Time (ns)</th></tr></thead><tbody id="kinds"></tbody></table></div>
+<p id="weigh" class="soft"></p>
+<h2>One walk</h2>
+<form onsubmit="return false"><label>Walk<select id="walk"></select></label><button type="button" id="trap">Longest wait</button></form>
+<p id="whose"></p>
+<label for="time">Clock <output id="clock" for="time"></output><input id="time" type="range" min="0" max="5000" step="1" value="0"></label>
+<p id="where" aria-live="polite"></p>
+<div id="film-map"></div>
+<p class="soft">Stronger blue means lower energy, with one colour for everything beyond about ±156 meV. The dashed line is the collector of the 10 nm film. A walk must cross it before it can reach plane 16, so the thicker film can never be faster on the same walk. That order is built in and is not a finding.</p>
+<p class="soft">All numbers are precomputed. <!--LINKS--><a href="checkpoints.csv" download>Checkpoints</a> · <a href="quantiles.csv" download>Quantiles</a> · <a href="contrasts.csv" download>Film contrasts</a> · <a href="walks.csv" download>Every walk</a> · <a href="../tail-design.md">Design</a> · <a href="../survival/index.html">First 500 ns study</a></p>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),pc=x=>(100*x).toFixed(2),ns=x=>Math.round(x).toLocaleString('en-US')+' ns';
+if(D.ratios){$('set').add(new Option('128 fresh, colder: 270 K','cold'));$('set').add(new Option('128 fresh, heavier-tailed disorder','laplace'))}
+D.replays.forEach((r,i)=>$('walk').add(new Option(r.name,i)));
+const fresh=()=>['cold','laplace'].includes($('set').value);
+const arm=()=>$('set').value+' '+$('film').value,win=()=>+$('window').value,seenBy=t=>t<=win();
+const q=(w,l=.9)=>D.quantiles.find(r=>r.arm===arm()&&r.level===l&&r.map_weights===w);
+const rows=()=>D.checkpoints.filter(r=>r.arm===arm());
+function status(){const r=rows().find(r=>r.checkpoint_ns===win()),e=q('equal'),reached=r.observed<=.1;return{r,e,reached,p90:reached?e.observed_ns:null}}
+function plot(){const w=Math.max(280,$('plot').clientWidth),h=300,L=44,R=12,T=12,B=44,a=Math.log(20),b=Math.log(20000),
+ X=t=>L+(Math.log(t)-a)/(b-a)*(w-L-R),Y=v=>h-B-v*(h-B-T),c=D.curves[arm()],t=D.curves.time_ns,W=win(),{e}=status();
+ let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Share of carriers still in the film against time on a logarithmic axis, walks and model">`;
+ for(const v of [0,.1,.25,.5,.75,1])s+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${v===.1?'soft':'line'})"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${100*v}%</text>`;
+ for(const v of w<500?[20,100,1000,10000]:[20,50,100,200,500,1000,2000,5000,10000,20000])s+=`<text x="${X(v)}" y="${h-B+18}" text-anchor="${v===20000?'end':'middle'}">${v}</text>`;
+ s+=`<text x="${(L+w-R)/2}" y="${h-6}" text-anchor="middle">Time since injection (ns)</text>`;
+ const line=(y,keep,style)=>{const p=t.map((u,i)=>[u,y[i]]).filter(([u,v])=>u>=20&&u<=20000&&v!=null&&keep(u));return`<polyline fill="none" ${style} points="${p.map(([u,v])=>X(u).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`};
+ s+=`<rect x="${X(W)}" y="${T}" width="${w-R-X(W)}" height="${h-B-T}" fill="var(--line)" opacity=".3"/>`;
+ for(const r of rows())if(seenBy(r.checkpoint_ns))s+=`<rect x="${X(r.checkpoint_ns)-5}" width="10" y="${Y(r.high)}" height="${Y(r.low)-Y(r.high)}" fill="var(--band)"/>`;
+ if(c.old)s+=line(c.old,u=>true,'id="old" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="7 5"');
+ s+=line(c.observed,u=>u<=W,'stroke="var(--walk)" stroke-width="2.4"')+line(c.model,u=>u<=W,'stroke="var(--model)" stroke-width="1.5"')+line(c.model,u=>u>=W*.98,'id="beyond" stroke="var(--model)" stroke-width="2" stroke-dasharray="2 5"');
+ for(const r of rows())if(seenBy(r.checkpoint_ns))s+=`<circle cx="${X(r.checkpoint_ns)}" cy="${Y(r.observed)}" r="3.5" fill="var(--walk)"/>`;
+ const x=X(e.model_ns),y=Y(.1);if(e.model_ns<=20000)s+=`<path id="mark" d="M${x-7} ${y-13}h14l-7 12z" fill="var(--model)"/>`;s+=`<line x1="${X(W)}" x2="${X(W)}" y1="${T}" y2="${h-B}" stroke="var(--ink)"/><text x="${X(W)+(W<3000?6:-6)}" y="${T+14}" text-anchor="${W<3000?'start':'end'}" style="fill:var(--ink)">window ends</text>`;
+ $('plot').innerHTML=s+'</svg>'}
+function table(){const{r,e,reached,p90}=status(),k=q('contact'),o=fresh()?D.ratios.find(r=>r.arm===arm()&&r.level===.9):null;
+ $('setting').textContent=`Simulated walks · ${$('set').value==='cold'?270:300} K · ${$('set').value==='laplace'?'Laplace':'Gaussian'} disorder, 70 meV standard deviation · 20 MV/m`;
+ $('dash').hidden=!o;
+ $('seen').textContent=reached?'90th percentile '+ns(p90):'90th percentile not reached';
+ $('why').textContent=reached?`Walk interval ${ns(e.walk_low_ns)} to ${e.walk_high_ns==null?'beyond 5,000 ns':ns(e.walk_high_ns)} from the full follow-up.`:`Right-censored at ${ns(win())}: ${r.at_risk} of ${r.walks} walks (${pc(r.observed)}%) are still inside.`;
+ $('model').textContent='90th percentile '+ns(e.model_ns);
+ $('range').textContent=`${e.model_ns>win()?'This lies after the window, so the walks in view cannot confirm it. ':''}Redrawing the maps moves it between ${ns(e.model_map_low_ns)} and ${ns(e.model_map_high_ns)} (95% interval).${o?' Another set of landscapes can fall elsewhere.':' Another set of landscapes can fall elsewhere: at 16 nm the two fresh sets give 2,992 and 3,955 ns.'}`;
+ $('rows').innerHTML=rows().map(r=>`<tr${seenBy(r.checkpoint_ns)?'':' class="late"'}><td>${r.checkpoint_ns}</td><td>${seenBy(r.checkpoint_ns)?r.at_risk+'/'+r.walks:'not seen'}</td><td>${seenBy(r.checkpoint_ns)?pc(r.observed):'–'}</td><td>${pc(r.model)}</td><td>${pc(r.low)}–${pc(r.high)}</td><td>${seenBy(r.checkpoint_ns)?(r.outside?'OUTSIDE':'inside'):'–'}</td></tr>`).join('');
+ $('kinds').innerHTML=[['Mixture of maps, equal weights',e.model_ns],['Mean of the maps’ own percentiles',e.mean_of_map_quantiles_ns],o?['Same sites with Gaussian disorder at 300 K',o.gaussian_300K_same_sites_ns]:['Mixture, maps weighted by contact supply',k.model_ns]].map(([a,b])=>`<tr><td>${a}</td><td>${Math.round(b).toLocaleString('en-US')}</td></tr>`).join('');
+ $('weigh').textContent=o?`Model values. The first row is the one the walks test. Against the same sites at the earlier condition it is ${o.ratio.toFixed(1)} times as long (95% interval ${o.low.toFixed(1)} to ${o.high.toFixed(1)} from redrawn maps).`:`Model values. The first row is the one the walks test. Contact supply gives more carriers to maps with deep entrance sites. It leaves the weight of about ${k.effective_maps.toFixed(1)} maps out of ${r.maps}, so that row depends on very few landscapes.${k.effective_maps<3?' One landscape holds 64% of the weight. Without it the value is 5,855 ns.':''}`}
+const rep=()=>D.replays[$('walk').selectedIndex];
+function walk(){const r=rep(),t=+$('time').value,S=r.steps;let lo=0,hi=S.length-1;while(lo<hi){const m=(lo+hi+1)>>1;S[m][0]<=t?lo=m:hi=m-1}
+ const done=r.collected&&t>=r.end_ns,s=S[lo],end=lo+1<S.length?S[lo+1][0]:r.end_ns,open=lo+1===S.length&&!r.collected;
+ const mine=r.arm.split(' ')[0]===$('set').value;
+ $('whose').textContent=`Landscape ${r.map_seed}, walk ${r.walk_seed}, 16 nm film. ${mine?'It belongs to the landscapes selected above.':'It does not belong to the landscapes selected above.'} On this one landscape the model leaves ${r.map_model[4]<5e-5?'less than 0.01':pc(r.map_model[4])}% inside at 5,000 ns.`;
+ $('clock').textContent=ns(t);
+ $('where').textContent=(done?`Collected at plane 16 after ${ns(r.end_ns)}.`:`Plane ${s[1]}, row ${s[2]}, ${r.energy_meV[s[1]][s[2]].toFixed(1)} meV. ${open?'Unfinished wait, at least ':'Wait of '}${(end-s[0]).toFixed(1)} ns.`)+` Plane 10 first reached: ${r.plane10_ns==null?'not within 5,000 ns':ns(r.plane10_ns)}. Plane 16: ${r.collected?ns(r.end_ns):'not within 5,000 ns'}.`;
+ const w=Math.max(280,$('film-map').clientWidth),c=(w-2)/17,g=Math.min(26,c);let o=`<svg viewBox="0 0 ${w} ${8*g+24}" role="img" aria-label="Energy landscape with the current position of the walk">`;
+ r.energy_meV.forEach((p,i)=>p.forEach((e,j)=>{const d=Math.max(0,Math.min(100,50-e*.32));o+=`<rect x="${1+i*c}" y="${j*g}" width="${c-1}" height="${g-1}" style="fill:color-mix(in srgb,var(--deep) ${d}%,var(--pale))"/>`}));
+ const p=done?[0,16,r.steps.at(-1)[2]]:s;
+ o+=`<line x1="${1+10*c}" x2="${1+10*c}" y1="0" y2="${8*g}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="2"/><circle cx="${1+(p[1]+.5)*c}" cy="${(p[2]+.5)*g-.5}" r="${g*.36}" fill="var(--model)" stroke="var(--bg)" stroke-width="2"/><text x="1" y="${8*g+18}">injection</text><text x="${1+10*c}" y="${8*g+18}" text-anchor="middle">plane 10</text><text x="${w-1}" y="${8*g+18}" text-anchor="end">plane 16</text>`;
+ $('film-map').innerHTML=o+'</svg>'}
+const draw=()=>{table();plot();walk()};
+$('form').addEventListener('change',ev=>{if(ev.target.id==='set'){const i=D.replays.findIndex(r=>r.arm.split(' ')[0]===$('set').value);if(i>=0){$('walk').selectedIndex=i;$('time').value=0}}draw()});
+$('form').addEventListener('reset',()=>setTimeout(()=>{$('walk').selectedIndex=0;$('time').value=0;draw()}));
+$('walk').onchange=()=>{$('time').value=0;walk()};$('time').oninput=walk;
+$('trap').onclick=()=>{const r=rep(),S=r.steps;let b=0,k=0;S.forEach((s,i)=>{const d=(i+1<S.length?S[i+1][0]:r.end_ns)-s[0];if(d>b){b=d;k=i}});$('time').value=Math.round(S[k][0]+b/2);walk()};
+$('save').onclick=()=>{const{r,e,reached,p90}=status();const out={arm:arm(),window_ns:win(),walks:r.walks,at_risk:r.at_risk,p90_reached:reached,p90_walks_ns:p90,p90_model_ns:e.model_ns,mean_of_map_p90_ns:e.mean_of_map_quantiles_ns,p90_contact_ns:q('contact')?.model_ns??null,p90_gaussian_300K_same_sites_ns:D.ratios?.find(r=>r.arm===arm()&&r.level===.9)?.gaussian_300K_same_sites_ns??null,checkpoints:rows().filter(r=>seenBy(r.checkpoint_ns))};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=arm().replace(' ','-')+'-'+win()+'ns.json';a.click()};
+addEventListener('resize',draw);draw();
+</script></body></html>
